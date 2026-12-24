@@ -10,7 +10,7 @@
  <!--Trees-->
  <project path="device/xiaomi/mido" name="device_xiaomi_mido" remote="mido-nxt" revision="mido-4.19" clone-depth="1" />
  <project path="vendor/xiaomi/mido" name="vendor_xiaomi_mido" remote="mido-nxt" revision="mido/latest" clone-depth="1" />
- <project path="kernel/xiaomi/mido" name="kernel_xiaomi_mido-4.19" remote="mido-nxt" revision="mido/latest" clone-depth="1" />
+ <project path="kernel/xiaomi/mido" name="kernel_xiaomi_mido-5.4" remote="mido-nxt" revision="mido/latest" clone-depth="1" />
 
  <remove-project path="hardware/qcom-caf/msm8953/audio" />
  <remove-project path="hardware/qcom-caf/msm8953/media" />
