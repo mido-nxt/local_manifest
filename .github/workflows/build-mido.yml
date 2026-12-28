@@ -1,13 +1,7 @@
 name: Build Mido LineageOS 24
+run-name: Mido LineageOS 24 (${{ github.ref_name }})
 on:
   workflow_dispatch:
-    inputs:
-      manifest:
-        description: Mido local manifest branch
-        type: choice
-        required: true
-        default: 4.19-v2
-        options: [4.19-v2, '4.19', '5.4']
 
 permissions:
   contents: read
@@ -18,6 +12,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref_type == 'branch'
     runs-on: ${{ vars.MIDO_RUNNER || 'mido-builder' }}
     timeout-minutes: 360
     env:
@@ -55,8 +50,7 @@ jobs:
 
       - uses: actions/checkout@v6
         with:
-          repository: mido-nxt/local_manifest
-          ref: ${{ inputs.manifest }}
+          ref: ${{ github.sha }}
           path: manifest
           persist-credentials: false
 
@@ -126,8 +120,49 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: mido-${{ inputs.manifest }}-${{ github.run_id }}
+          name: mido-rom-${{ github.run_id }}
+          overwrite: true
           path: ${{ runner.temp }}/los/out/target/product/mido/lineage-*-mido.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 3
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: mido-rom-${{ github.run_id }}
+          path: release
+
+      - name: Publish Mido test build
+        shell: bash
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          roms=(lineage-*-mido.zip)
+          if (( ${#roms[@]} != 1 )); then
+            echo "::error::Expected exactly one Mido ROM ZIP"
+            exit 1
+          fi
+          rom=${roms[0]}
+          unzip -tq "$rom"
+          sha256sum "$rom" > "$rom.sha256"
+          assets=("$rom" "$rom.sha256")
+          notes="Unofficial userdebug build from $GITHUB_REF_NAME at $GITHUB_SHA."
+          if (( $(stat -c %s "$rom") >= 2147483648 )); then
+            split -b 1900M -d -a 3 "$rom" "$rom.part-"
+            assets=("$rom".part-* "$rom.sha256")
+            notes+=" Join all numbered parts in order before flashing. Verify the reconstructed ZIP with the SHA-256 file."
+          fi
+          tag="mido-$GITHUB_REF_NAME-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" "${assets[@]}" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "LineageOS 24 for Mido ($GITHUB_REF_NAME) #$GITHUB_RUN_NUMBER" \
+            --notes "$notes" --prerelease --latest=false

@@ -1,12 +1,13 @@
 # Building Mido with GitHub Actions
 
-Run **Build Mido LineageOS 24** from the Actions tab. Leave the workflow
-branch on `4.19` and choose the source manifest in the dropdown.
+Run **Build Mido LineageOS 24** from the Actions tab. Select the
+manifest branch under **Use workflow from**. The run uses its exact commit
+for both the XML and the kernel header patch.
 
 | Manifest | Sources |
 | --- | --- |
-| `4.19-v2` (default) | 4.19 UCLAMP with libperfmgr |
-| `4.19` | Stable 4.19 with SchedTune |
+| `4.19-v2` | 4.19 UCLAMP with libperfmgr |
+| `4.19` (default) | Stable 4.19 with SchedTune |
 | `5.4` | 5.4 UCLAMP with the matching Qualcomm HALs |
 
 ## Runner
@@ -27,7 +28,22 @@ For private Mido projects, add the Actions secret `MIDO_READ_TOKEN` with
 read-only Contents access to the required mido-nxt source repositories.
 The workflow uses this credential during source sync only.
 
-Download the artifact from the run summary and extract the outer archive
-to get the LineageOS ZIP. The workflow uses the source tree's default
+Successful builds appear on the repository Releases page as prereleases
+with the branch name, ROM ZIP and SHA-256 checksum. The build job has
+read-only repository access. Only the release job needs Contents write
+access. Build artifacts expire after three days. Release assets remain
+until removed.
+
+For ZIPs of 2 GiB or larger, download all numbered parts and the checksum
+into an empty directory. On Linux, reconstruct and verify the ZIP with
+
+```sh
+set -- lineage-*-mido.zip.sha256
+checksum=$1
+cat lineage-*-mido.zip.part-* > "${checksum%.sha256}"
+sha256sum -c "$checksum"
+```
+
+Do not flash individual parts. The workflow uses the source tree's default
 signing configuration. It does not inject release keys. Check signing
 compatibility before installing over an existing build.
