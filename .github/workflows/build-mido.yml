@@ -86,18 +86,19 @@ jobs:
           unset MIDO_TOKEN
           repo sync -c -j8 --no-tags --no-clone-bundle --fail-fast
 
-      - name: Apply kernel header patch
+      - name: Apply Mido patches
         shell: bash
         working-directory: ${{ runner.temp }}/los
         run: |
           set -e
-          for patch in "$GITHUB_WORKSPACE"/manifest/build/make/*.patch; do
-            if git -C build/make apply --reverse --check "$patch" 2>/dev/null; then
-              echo "Already applied: $patch"
-            else
-              git -C build/make apply --check "$patch"
-              git -C build/make apply "$patch"
-            fi
+          for project in build/make frameworks/base; do
+            for patch in "$GITHUB_WORKSPACE/manifest/$project/"*.patch; do
+              if git -C "$project" apply --reverse --check "$patch" 2>/dev/null; then
+                echo "Already applied: $patch"
+              else
+                git -C "$project" apply "$patch"
+              fi
+            done
           done
 
       - name: Build LineageOS

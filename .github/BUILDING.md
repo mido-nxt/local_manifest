@@ -2,7 +2,14 @@
 
 Run **Build Mido LineageOS 24** from the Actions tab. Select the
 manifest branch under **Use workflow from**. The run uses its exact commit
-for both the XML and the kernel header patch.
+for the XML, kernel header patch and SystemUI patch.
+
+For a manual 5.4 build, apply the QS patch from the ROM source root
+after syncing LineageOS 24 and before building.
+
+```sh
+git -C frameworks/base apply "$PWD"/.repo/local_manifests/frameworks/base/*.patch
+```
 
 | Manifest | Sources |
 | --- | --- |
