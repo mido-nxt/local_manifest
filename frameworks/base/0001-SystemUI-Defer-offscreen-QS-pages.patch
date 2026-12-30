@@ -1,0 +1,11 @@
+--- a/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt
++++ b/packages/SystemUI/src/com/android/systemui/qs/panels/ui/compose/PaginatedGridLayout.kt
+@@ -134,7 +134,7 @@
+                         .nestedScroll(nestedScrollConnection),
+                 contentPadding = contentPadding,
+                 pageSpacing = if (pages.size > 1) InterPageSpacing else 0.dp,
+-                beyondViewportPageCount = 1,
++                beyondViewportPageCount = 0,
+                 verticalAlignment = Alignment.Top,
+             ) {
+                 val page = pages[it]
