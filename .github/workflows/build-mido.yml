@@ -91,7 +91,7 @@ jobs:
         working-directory: ${{ runner.temp }}/los
         run: |
           set -e
-          for project in build/make frameworks/base; do
+          for project in build/make frameworks/base hardware/google/pixel; do
             for patch in "$GITHUB_WORKSPACE/manifest/$project/"*.patch; do
               if git -C "$project" apply --reverse --check "$patch" 2>/dev/null; then
                 echo "Already applied: $patch"
