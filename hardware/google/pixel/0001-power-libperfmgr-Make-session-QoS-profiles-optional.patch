@@ -1,0 +1,29 @@
+From 65052f879072df8d09b3e3da2d6ae07843cd226f Mon Sep 17 00:00:00 2001
+From: NRanjan-17 <nalinishranjan05@gmail.com>
+Date: Wed, 30 Dec 2026 22:51:21 +0530
+Subject: [PATCH] power-libperfmgr: Make session QoS profiles optional
+
+Allow targets without Pixel scheduler extensions to skip the SCHED_QOS profiles. Keep session tracking and uclamp votes independent of this setting.
+
+Signed-off-by: NRanjan-17 <nalinishranjan05@gmail.com>
+---
+ power-libperfmgr/aidl/PowerSessionManager.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/power-libperfmgr/aidl/PowerSessionManager.cpp b/power-libperfmgr/aidl/PowerSessionManager.cpp
+index 7e09df3..612b4fa 100644
+--- a/power-libperfmgr/aidl/PowerSessionManager.cpp
++++ b/power-libperfmgr/aidl/PowerSessionManager.cpp
+@@ -22,2 +22,3 @@
+ #include <android-base/file.h>
++#include <android-base/properties.h>
+ #include <log/log.h>
+@@ -696,2 +697,8 @@ std::vector<std::string> PowerSessionManager<HintManagerT>::getSessionTaskProfil
+                                                                      bool isSetProfile) const {
++    static const bool useSchedQos =
++            ::android::base::GetBoolProperty("vendor.powerhal.sched_qos", true);
++    if (!useSchedQos) {
++        return {};
++    }
++
+     auto sessValPtr = mSessionTaskMap.findSession(sessionId);

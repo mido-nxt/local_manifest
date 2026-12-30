@@ -54,3 +54,15 @@ sha256sum -c "$checksum"
 Do not flash individual parts. The workflow uses the source tree's default
 signing configuration. It does not inject release keys. Check signing
 compatibility before installing over an existing build.
+
+### Local builds
+
+For Mido 4.19, apply the Power HAL patch once after syncing a fresh
+LineageOS 24.0 tree. Run this from the Android source root.
+
+```sh
+git -C hardware/google/pixel am "$PWD"/.repo/local_manifests/hardware/google/pixel/*.patch
+```
+
+The patch lets Mido skip Pixel scheduler profiles while keeping ADPF active.
+The build workflow applies it automatically.
